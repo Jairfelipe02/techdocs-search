@@ -1,0 +1,15 @@
+MANUAL DE OBSERVABILIDAD - LOGS, METRICAS Y TRAZAS
+
+Este manual describe como instrumentar los servicios para diagnosticar incidentes en minutos y no en horas.
+
+Las tres señales de la observabilidad son los logs estructurados, las metricas y las trazas distribuidas. Un servicio solo se considera listo para produccion cuando emite las tres.
+
+Logs estructurados: todos los logs se escriben en formato JSON con los campos timestamp, nivel, servicio, correlation_id y mensaje. Se envian a la plataforma centralizada; los archivos locales se pierden cuando el contenedor se reinicia. Nunca se registran tokens, contraseñas ni datos personales.
+
+Metricas: cada servicio expone las cuatro señales doradas: latencia, trafico, errores y saturacion. Las alertas se definen sobre la latencia p95 y la tasa de errores, no sobre promedios.
+
+Trazas distribuidas: cada peticion recibe un Correlation-ID en la entrada y lo propaga a todos los microservicios que llama, incluidas las colas de Kafka. Asi se reconstruye el recorrido completo de una transaccion.
+
+Objetivos de nivel de servicio (SLO): la API de consulta de saldos debe responder en menos de 500 ms en el percentil 95 y tener una disponibilidad de 99.95 % mensual. El presupuesto de errores se revisa cada semana.
+
+Respuesta a incidentes: ante una alerta critica, el equipo de guardia revisa el tablero del servicio, filtra los logs por correlation_id y sigue la traza hasta el componente que falla. El objetivo de tiempo de recuperacion (MTTR) es de 15 minutos.

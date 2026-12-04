@@ -1,0 +1,95 @@
+<h1>Buscar documentos técnicos</h1>
+
+<form class="searchbar" role="search" (submit)="$event.preventDefault(); search()">
+  <label class="sr-only" for="q">Términos de búsqueda</label>
+  <input
+    id="q"
+    type="search"
+    [formControl]="queryControl"
+    maxlength="200"
+    placeholder='Ej.: kafka, "event sourcing", arquitectura -legacy'
+    autocomplete="off"
+  />
+  <button type="submit" class="btn">Buscar</button>
+</form>
+
+@if (error()) {
+  <p class="card error-text" role="alert">{{ error() }}</p>
+}
+
+@if (loading() && !results() && !recent()) {
+  <p class="muted" role="status">Cargando…</p>
+}
+
+@if (results(); as search) {
+  <p class="summary muted" role="status">
+    {{ search.results.totalElements }} resultado(s) para «{{ query() }}» · {{ search.tookMs }} ms
+  </p>
+
+  @if (search.results.content.length === 0) {
+    <p class="card">No se encontraron documentos. Pruebe con otros términos o una frase entre comillas.</p>
+  }
+
+  <ul class="list">
+    @for (hit of search.results.content; track hit.document.id) {
+      <li class="card hit">
+        <h2 class="hit__title">
+          <a [routerLink]="['/documents', hit.document.id]" [innerHTML]="hit.titleHighlight"></a>
+        </h2>
+        <p class="hit__meta muted">
+          {{ hit.document.author }} · {{ hit.document.category }} · v{{ hit.document.version }}
+          @for (tag of hit.document.tags; track tag) {
+            <span class="tag">{{ tag }}</span>
+          }
+        </p>
+        @for (fragment of hit.fragments; track $index) {
+          <p class="hit__fragment" [innerHTML]="fragment"></p>
+        }
+      </li>
+    }
+  </ul>
+}
+
+@if (recent(); as page) {
+  <h2 class="subtitle">Documentos recientes</h2>
+  @if (page.content.length === 0) {
+    <p class="card">Aún no hay documentos. <a routerLink="/upload">Cargue el primero</a>.</p>
+  }
+  <ul class="list">
+    @for (doc of page.content; track doc.id) {
+      <li class="card hit">
+        <h3 class="hit__title">
+          @if (doc.status === 'INDEXADO') {
+            <a [routerLink]="['/documents', doc.id]">{{ doc.title }}</a>
+          } @else {
+            {{ doc.title }}
+          }
+          <app-status-badge [status]="doc.status" />
+        </h3>
+        <p class="hit__meta muted">
+          {{ doc.author }} · {{ doc.category }} · v{{ doc.version }} · {{ doc.createdAt | date: 'medium' }}
+        </p>
+        @if (doc.errorMessage) {
+          <p class="error-text">{{ doc.errorMessage }}</p>
+        }
+      </li>
+    }
+  </ul>
+}
+
+@if (totalPages() > 1) {
+  <nav class="pager" aria-label="Paginación">
+    <button type="button" class="btn btn--ghost" [disabled]="currentPage() === 0" (click)="goToPage(currentPage() - 1)">
+      Anterior
+    </button>
+    <span>Página {{ currentPage() + 1 }} de {{ totalPages() }}</span>
+    <button
+      type="button"
+      class="btn btn--ghost"
+      [disabled]="currentPage() + 1 >= totalPages()"
+      (click)="goToPage(currentPage() + 1)"
+    >
+      Siguiente
+    </button>
+  </nav>
+}

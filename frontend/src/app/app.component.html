@@ -1,0 +1,31 @@
+<header class="topbar">
+  <a class="brand" routerLink="/">TechDocs</a>
+  @if (authenticated()) {
+    <nav aria-label="Principal">
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Buscar</a>
+      <a routerLink="/upload" routerLinkActive="active">Cargar</a>
+    </nav>
+    <span
+      class="live"
+      [class.live--on]="connected()"
+      [attr.title]="connected() ? 'Notificaciones en tiempo real activas' : 'Reconectando notificaciones…'"
+    >
+      <span class="live__dot"></span>
+      {{ connected() ? 'En vivo' : 'Sin conexión' }}
+    </span>
+    <button type="button" class="btn btn--ghost" (click)="logout()">Salir</button>
+  }
+</header>
+
+<main class="container">
+  <router-outlet />
+</main>
+
+<div class="toasts" aria-live="polite">
+  @for (item of toast.toasts(); track item.id) {
+    <div class="toast toast--{{ item.kind }}" role="status">
+      <span>{{ item.message }}</span>
+      <button type="button" class="toast__close" aria-label="Cerrar" (click)="toast.dismiss(item.id)">×</button>
+    </div>
+  }
+</div>

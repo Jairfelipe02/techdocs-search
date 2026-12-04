@@ -1,0 +1,60 @@
+spring:
+  application:
+    name: techdocs-backend
+  config:
+    # Carga opcional de backend/.env (formato KEY=VALUE)
+    import: optional:file:.env[.properties]
+  data:
+    mongodb:
+      uri: ${MONGODB_URI:mongodb://localhost:27017/techdocs}
+      auto-index-creation: true
+  servlet:
+    multipart:
+      max-file-size: ${MAX_FILE_SIZE:10MB}
+      max-request-size: ${MAX_REQUEST_SIZE:11MB}
+
+server:
+  port: ${PORT:8080}
+  servlet:
+    session:
+      timeout: 30m
+      cookie:
+        name: TECHDOCS_SESSION
+        http-only: true
+        same-site: strict
+        # En producción (HTTPS) defina SESSION_COOKIE_SECURE=true
+        secure: ${SESSION_COOKIE_SECURE:false}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+app:
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:4200}
+  security:
+    # Obligatoria: lista separada por comas, mínimo 24 caracteres cada una. Sin valor por defecto.
+    api-keys: ${API_KEYS:}
+  rate-limit:
+    requests-per-minute: 300
+    uploads-per-minute: 30
+    login-per-minute: 10
+  upload:
+    max-size-bytes: 10485760
+    allowed-extensions: txt,md,pdf
+    max-pdf-pages: 1000
+    max-text-chars: 5000000
+  search:
+    max-page-size: 50
+    snippet-length: 220
+    max-snippets: 3
+  processing:
+    core-pool-size: 4
+    max-pool-size: 8
+    queue-capacity: 100
+  sse:
+    timeout-ms: 1800000
+    heartbeat-ms: 25000
+    max-connections: 200

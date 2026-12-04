@@ -1,0 +1,22 @@
+.badge {
+  display: inline-block;
+  padding: 0.1rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+
+  &--PROCESANDO {
+    background: #fff3d6;
+    color: var(--warning);
+  }
+
+  &--INDEXADO {
+    background: #d9f3e5;
+    color: var(--success);
+  }
+
+  &--ERROR {
+    background: #fde0e0;
+    color: var(--danger);
+  }
+}

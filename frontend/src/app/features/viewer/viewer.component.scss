@@ -1,0 +1,86 @@
+.back {
+  display: inline-block;
+  margin-bottom: 1rem;
+  text-decoration: none;
+}
+
+.head {
+  margin-bottom: 1rem;
+
+  h1 {
+    margin-right: 0.75rem;
+    display: inline;
+  }
+}
+
+.meta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 0.5rem 1.5rem;
+  margin: 1rem 0 0;
+
+  dt {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  dd {
+    margin: 0;
+  }
+}
+
+.tag {
+  display: inline-block;
+  margin-right: 0.35rem;
+  padding: 0 0.5rem;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 0.8rem;
+}
+
+.body {
+  // Mejora el renderizado fluido de documentos largos: el navegador omite el trabajo fuera de pantalla.
+  content-visibility: auto;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.b-h1 {
+  font-size: 1.5rem;
+  margin: 1.5rem 0 0.5rem;
+}
+
+.b-h2 {
+  font-size: 1.25rem;
+  margin: 1.25rem 0 0.5rem;
+}
+
+.b-h3 {
+  font-size: 1.05rem;
+  margin: 1rem 0 0.4rem;
+}
+
+.b-p {
+  margin: 0.6rem 0;
+  white-space: pre-wrap;
+}
+
+.b-li {
+  margin: 0.2rem 0 0.2rem 1.25rem;
+
+  &::before {
+    content: '•';
+    margin-right: 0.5rem;
+  }
+}
+
+.b-code {
+  background: #0f1724;
+  color: #e6edf7;
+  padding: 0.75rem 1rem;
+  border-radius: 0.4rem;
+  overflow-x: auto;
+  font-size: 0.85rem;
+}
