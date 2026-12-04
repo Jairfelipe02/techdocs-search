@@ -1,0 +1,63 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>
+endobj
+4 0 obj
+<< /Length 1343 >>
+stream
+BT
+/F1 16 Tf
+50 760 Td
+18 TL
+(Especificacion tecnica: indices y rendimiento en MongoDB) Tj
+/F1 11 Tf
+0 -8 Td
+T* () Tj
+T* (1. Indices de texto) Tj
+T* (La busqueda de texto completo usa un indice de texto con pesos por campo:) Tj
+T* (titulo 10, etiquetas 5, autor y categoria 3, contenido 1. Se consulta con) Tj
+T* (el operador $text y se ordena por relevancia \(textScore\). No se usan) Tj
+T* (expresiones regulares ni LIKE porque recorren toda la coleccion.) Tj
+T* () Tj
+T* (2. Indices compuestos) Tj
+T* (Para las consultas por cliente y fecha se crea un indice compuesto) Tj
+T* ({ cuenta: 1, fecha: -1 }. El orden de los campos sigue la regla ESR:) Tj
+T* (primero igualdad, luego ordenamiento y al final rangos.) Tj
+T* () Tj
+T* (3. Paginacion) Tj
+T* (Las listas grandes se paginan con limit y un cursor por fecha en lugar de) Tj
+T* (skip, porque skip recorre todos los documentos anteriores.) Tj
+T* () Tj
+T* (4. Escalabilidad) Tj
+T* (Con mas de 100 millones de documentos se aplica sharding por hash de la) Tj
+T* (cuenta. Las lecturas analiticas se envian a replicas secundarias para no) Tj
+T* (afectar la latencia de las transacciones en linea.) Tj
+T* () Tj
+T* (5. Verificacion) Tj
+T* (Toda consulta nueva se revisa con explain\(\): debe usar IXSCAN y nunca) Tj
+T* (COLLSCAN. La latencia objetivo es menor a 100 ms en el percentil 95.) Tj
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000001636 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+1733
+%%EOF
