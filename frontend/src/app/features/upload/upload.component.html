@@ -1,0 +1,89 @@
+<h1>Cargar documentos</h1>
+
+<form class="card form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <fieldset class="form__shared">
+    <legend>Metadatos comunes a todos los archivos</legend>
+
+    <div class="field">
+      <label for="author">Autor</label>
+      <input id="author" type="text" formControlName="author" autocomplete="off" />
+      @if (form.controls.author.touched && form.controls.author.invalid) {
+        <p class="error-text">El autor es obligatorio (máx. 100 caracteres).</p>
+      }
+    </div>
+
+    <div class="field">
+      <label for="category">Categoría</label>
+      <input id="category" type="text" formControlName="category" autocomplete="off" />
+      @if (form.controls.category.touched && form.controls.category.invalid) {
+        <p class="error-text">La categoría es obligatoria (máx. 100 caracteres).</p>
+      }
+    </div>
+
+    <div class="field">
+      <label for="tags">Etiquetas <span class="muted">(separadas por coma)</span></label>
+      <input id="tags" type="text" formControlName="tags" autocomplete="off" />
+    </div>
+
+    <div class="field">
+      <label for="version">Versión</label>
+      <input id="version" type="text" formControlName="version" autocomplete="off" />
+      @if (form.controls.version.touched && form.controls.version.invalid) {
+        <p class="error-text">Use letras, números, puntos o guiones (ej. 1.0.0).</p>
+      }
+    </div>
+  </fieldset>
+
+  <div class="field">
+    <label for="files">Archivos ({{ allowedLabel }}, máx. 10 MB c/u)</label>
+    <input id="files" type="file" multiple [accept]="allowedLabel" (change)="onFilesSelected($event)" />
+  </div>
+
+  @if (items().length > 0) {
+    <ul class="files">
+      @for (item of items(); track item.file; let i = $index) {
+        <li class="files__item">
+          <div class="field files__title">
+            <label [for]="'title-' + i">Título de {{ item.file.name }}</label>
+            <input
+              [id]="'title-' + i"
+              type="text"
+              [value]="item.title"
+              maxlength="200"
+              (input)="updateTitle(i, $event)"
+            />
+          </div>
+          <button type="button" class="btn btn--ghost" (click)="removeItem(i)">Quitar</button>
+        </li>
+      }
+    </ul>
+  }
+
+  <button type="submit" class="btn" [disabled]="submitting() || !canSubmit()">
+    {{ submitting() ? 'Enviando…' : 'Subir ' + items().length + ' archivo(s)' }}
+  </button>
+</form>
+
+@if (tracker.uploads().length > 0) {
+  <section class="card tracked" aria-labelledby="tracked-title">
+    <div class="tracked__header">
+      <h2 id="tracked-title">Estado de procesamiento</h2>
+      <button type="button" class="btn btn--ghost" (click)="tracker.clearFinished()">Limpiar finalizados</button>
+    </div>
+    <ul>
+      @for (upload of tracker.uploads(); track upload.id) {
+        <li class="tracked__item">
+          @if (upload.status === 'INDEXADO') {
+            <a [routerLink]="['/documents', upload.id]">{{ upload.title }}</a>
+          } @else {
+            <span>{{ upload.title }}</span>
+          }
+          <app-status-badge [status]="upload.status" />
+          @if (upload.errorMessage) {
+            <span class="error-text">{{ upload.errorMessage }}</span>
+          }
+        </li>
+      }
+    </ul>
+  </section>
+}
