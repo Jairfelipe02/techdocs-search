@@ -1,0 +1,65 @@
+<a class="back" routerLink="/">← Volver a la búsqueda</a>
+
+@if (loading()) {
+  <p class="muted" role="status">Cargando documento…</p>
+}
+
+@if (error()) {
+  <p class="card error-text" role="alert">{{ error() }}</p>
+}
+
+@if (document(); as doc) {
+  <article>
+    <header class="card head">
+      <h1>{{ doc.title }}</h1>
+      <app-status-badge [status]="doc.status" />
+      <dl class="meta">
+        <div><dt>Autor</dt><dd>{{ doc.author }}</dd></div>
+        <div><dt>Categoría</dt><dd>{{ doc.category }}</dd></div>
+        <div><dt>Versión</dt><dd>{{ doc.version }}</dd></div>
+        <div><dt>Archivo</dt><dd>{{ doc.fileName }} ({{ doc.fileType }}, {{ sizeLabel() }})</dd></div>
+        <div><dt>Cargado</dt><dd>{{ doc.createdAt | date: 'medium' }}</dd></div>
+        @if (doc.indexedAt) {
+          <div><dt>Indexado</dt><dd>{{ doc.indexedAt | date: 'medium' }}</dd></div>
+        }
+        <div>
+          <dt>Etiquetas</dt>
+          <dd>
+            @for (tag of doc.tags; track tag) {
+              <span class="tag">{{ tag }}</span>
+            } @empty {
+              <span class="muted">Sin etiquetas</span>
+            }
+          </dd>
+        </div>
+      </dl>
+    </header>
+
+    @switch (doc.status) {
+      @case ('PROCESANDO') {
+        <p class="card" role="status">
+          El documento se está procesando. Esta vista se actualizará automáticamente al terminar.
+        </p>
+      }
+      @case ('ERROR') {
+        <p class="card error-text" role="alert">
+          No se pudo procesar el documento: {{ doc.errorMessage ?? 'error desconocido' }}
+        </p>
+      }
+      @default {
+        <section class="card body" aria-label="Contenido del documento">
+          @for (block of blocks(); track $index) {
+            @switch (block.type) {
+              @case ('h1') { <h2 class="b-h1">{{ block.text }}</h2> }
+              @case ('h2') { <h3 class="b-h2">{{ block.text }}</h3> }
+              @case ('h3') { <h4 class="b-h3">{{ block.text }}</h4> }
+              @case ('li') { <p class="b-li">{{ block.text }}</p> }
+              @case ('code') { <pre class="b-code"><code>{{ block.text }}</code></pre> }
+              @default { <p class="b-p">{{ block.text }}</p> }
+            }
+          }
+        </section>
+      }
+    }
+  </article>
+}
